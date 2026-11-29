@@ -76,9 +76,9 @@ module cpld_p45_i2s_audio_generator_tb;
     function automatic int vel_of(input real us);
         int t, msb, mant;
         t = (us < 0) ? 0 : int'(us);
-        if (t > 131071) t = 131071;
+        if (t > 1048575) t = 1048575;            // 20-bit timestamps in key_event_gen
         msb = 0;
-        for (int b = 0; b < 17; b++) if (t & (1 << b)) msb = b;
+        for (int b = 0; b < 20; b++) if (t & (1 << b)) msb = b;
         mant = (msb >= 4) ? ((t >> (msb - 4)) & 15) : ((t << (4 - msb)) & 15);
         return curve[(msb << 4) | mant];
     endfunction
@@ -114,23 +114,23 @@ module cpld_p45_i2s_audio_generator_tb;
         #2000 RST = 0;
         #3_000_000;
 
-        press(39, 5.0);    expect_on(39, 5.0);                       // C4, medium
+        press(39, 20.0);   expect_on(39, 20.0);                      // C4, medium
         expect_fixed(2, 7, 2048 >> 5);                               // volume pot after ADC calibration (model: mid-scale)
         #35_000_000;
         release_key(39);   expect_fixed(0, 39, 0);
         #20_000_000;
 
-        press(0, 1.0);     expect_on(0, 1.0);                        // A0, fast
+        press(0, 5.0);     expect_on(0, 5.0);                        // A0, fast (hard hit ~3.7 ms)
         #3_000_000;
-        press(50, 8.0); press(52, 8.0); press(55, 8.0);              // chord
-        expect_on(50, 8.0); expect_on(52, 8.0); expect_on(55, 8.0);
+        press(50, 30.0); press(52, 30.0); press(55, 30.0);           // chord
+        expect_on(50, 30.0); expect_on(52, 30.0); expect_on(55, 30.0);
         #50_000_000;
         release_key(0); release_key(50); release_key(52); release_key(55);
         expect_fixed(0, 0, 0); expect_fixed(0, 50, 0); expect_fixed(0, 52, 0); expect_fixed(0, 55, 0);
         #20_000_000;
 
-        press(87, 40.0);   expect_on(87, 40.0);                      // C8, soft
-        #60_000_000;
+        press(87, 450.0);  expect_on(87, 450.0);                     // C8, soft (measured ~465..500 ms)
+        #500_000_000;
         release_key(87);   expect_fixed(0, 87, 0);
         #10_000_000;
 
@@ -146,8 +146,8 @@ module cpld_p45_i2s_audio_generator_tb;
         release_key(20);   expect_fixed(0, 20, 0);
         #10_000_000;
 
-        press(30, 150.0);  expect_fixed(1, 30, 1);                   // M2 after the timeout
-        #170_000_000;
+        press(30, 700.0);  expect_fixed(1, 30, 1);                   // M2 after the 600 ms timeout
+        #750_000_000;
         release_key(30);   expect_fixed(0, 30, 0);
         #20_000_000;
 

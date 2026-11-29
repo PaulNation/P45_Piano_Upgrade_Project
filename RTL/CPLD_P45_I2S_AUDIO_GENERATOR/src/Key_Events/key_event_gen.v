@@ -2,7 +2,7 @@
 //
 // Input: the scan stream from scan_keys_controller (one key per clock while a row is read,
 // every key once per scan pass, ~64 us at 24 MHz). Per key it keeps
-//     {note_on, timing, M2_prev, M1_prev, t_start[16:0]}
+//     {note_on, timing, M2_prev, M1_prev, t_start[19:0]}
 // in a small RAM (read one clock ahead, written back the next clock).
 //
 // Per key, each pass:
@@ -13,6 +13,9 @@
 //   timing longer than TIMEOUT_US      -> stop timing (no note yet)
 //   M1 opens (key back up) with note on-> NOTE-OFF
 //   M1 opens without a note            -> reset (aborted press)
+//
+// Measured P45 M1->M2 times (scope, C#2): hard hit ~3.7 ms, soft hits ~465..500 ms, so the
+// timer counts 1 us ticks up to TIMEOUT_US = 600 ms (20-bit timestamps, wrap at 1.05 s).
 //
 // Velocity: the elapsed time in us is turned into a log index
 //     idx = {position of the top bit (5 b), next 4 bits below it}
@@ -26,7 +29,7 @@
 module key_event_gen #(
     parameter NUM_KEYS   = 88,
     parameter ADDR_WIDTH = 7,
-    parameter TIMEOUT_US = 100_000,            // < 2^17 us (timer wrap, 131 ms)
+    parameter TIMEOUT_US = 600_000,            // < 2^20 us (timer wrap, 1.048 s)
     parameter CURVE_FILE = "velocity_curve.mem"
 ) (
     input  wire                  clk,
@@ -43,10 +46,10 @@ module key_event_gen #(
     output reg  [15:0]           evt_data
 );
 
-    localparam TS_W  = 17;
+    localparam TS_W  = 20;                     // 1 us ticks -> 1.048 s range
     localparam ST_W  = 4 + TS_W;               // {note_on, timing, m2, m1, t_start}
 
-    // ---------------- free-running microsecond timer (wraps every 131 ms)
+    // ---------------- free-running microsecond timer (wraps every 1.048 s)
     reg [TS_W-1:0] now_us;
     always @(posedge clk or posedge rst) begin
         if (rst)
@@ -96,7 +99,7 @@ module key_event_gen #(
     wire [TS_W-1:0] t_start  = s1_state[TS_W-1:0];
     wire            m1       = s1_cur[0];
     wire            m2       = s1_cur[1];
-    wire [TS_W-1:0] elapsed  = now_us - t_start;     // modulo 2^17, valid while < 131 ms
+    wire [TS_W-1:0] elapsed  = now_us - t_start;     // modulo 2^20, valid while < 1.048 s
 
     // log index of the elapsed time: top bit position + 4 bits below it
     reg  [4:0] msb;
