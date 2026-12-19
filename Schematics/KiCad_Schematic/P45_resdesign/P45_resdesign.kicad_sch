@@ -57,6 +57,52 @@
 		)
 	)
 	(sheet
+		(at 39.37 115.57)
+		(size 49.53 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9aa508b0-6993-4ec3-ad64-61f68e35654c")
+		(property "Sheetname" "Parallel_Flash_WAV_memory"
+			(at 39.37 114.8584 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Parallel_Flash_WAV_memory.kicad_sch"
+			(at 39.37 144.0946 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "P45_resdesign"
+				(path "/ee494877-7a41-4d49-a07a-c985d5645949"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 39.37 38.1)
 		(size 48.26 24.13)
 		(exclude_from_sim no)
@@ -98,6 +144,52 @@
 			(project "P45_resdesign"
 				(path "/ee494877-7a41-4d49-a07a-c985d5645949"
 					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100.33 74.93)
+		(size 50.8 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d2af51af-d05f-4d13-80ff-2add57202549")
+		(property "Sheetname" "Audio_Ampfilers"
+			(at 100.33 74.2184 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Audio_Ampfilers.kicad_sch"
+			(at 100.33 104.7246 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "P45_resdesign"
+				(path "/ee494877-7a41-4d49-a07a-c985d5645949"
+					(page "5")
 				)
 			)
 		)
